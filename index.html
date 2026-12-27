@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Corso di HTML passo passo</title>
+<meta name="claude:search" content="Corso interattivo di HTML in italiano con 20 lezioni, esempi ed esercizi con anteprima dal vivo. Una percentuale sale per ogni tag imparato.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef3fb;--card:#fff;--ink:#14213d;--mut:#52607a;--line:#c9d5ea;--ac:#2643d0;--ok:#0b7a53;--code:#e4ebf8;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f172b;--card:#18223b;--ink:#e8eefc;--mut:#a5b3d1;--line:#2e3d61;--ac:#93a8ff;--ok:#54d6a4;--code:#0b1224}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f172b;--card:#18223b;--ink:#e8eefc;--mut:#a5b3d1;--line:#2e3d61;--ac:#93a8ff;--ok:#54d6a4;--code:#0b1224}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 'Source Sans 3',system-ui,sans-serif}
+header{position:sticky;top:env(safe-area-inset-top,0);background:var(--bg);border-bottom:1px solid var(--line);padding:12px 16px;z-index:2}
+.w{max-width:760px;margin:auto}h1,h2{font-family:'Bricolage Grotesque',system-ui,sans-serif;line-height:1.15;margin:0}h1{font-size:1.4rem}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}#pct{font:800 2.2rem 'Bricolage Grotesque',sans-serif;color:var(--ac)}
+.bar{height:10px;background:var(--code);border-radius:5px;overflow:hidden}#fill{height:100%;width:0;background:var(--ac);transition:width .4s}
+main{padding:16px}details{background:var(--card);border:1px solid var(--line);border-radius:8px;margin-bottom:8px}
+summary{cursor:pointer;padding:12px 14px;display:flex;justify-content:space-between;gap:8px;font-weight:600}
+summary span:last-child{color:var(--mut);white-space:nowrap}.done summary span:last-child{color:var(--ok)}.body{padding:0 14px 14px}
+h2{font-size:1.15rem;margin:22px 0 8px}
+pre,textarea,code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;background:var(--code);color:var(--ink);border-radius:6px}
+pre{padding:10px;overflow-x:auto}textarea{width:100%;min-height:90px;border:1px solid var(--line);padding:10px}
+iframe{width:100%;height:120px;background:#fff;border:1px solid var(--line);border-radius:6px}
+button{font:600 16px 'Source Sans 3',sans-serif;background:var(--ac);color:var(--bg);border:0;border-radius:6px;padding:9px 16px;margin:8px 8px 0 0;cursor:pointer}
+button.alt{background:none;color:var(--ac);border:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header><div class="w"><div class="top"><h1>Corso di HTML</h1><div id="pct">0%</div></div>
+<div class="bar"><div id="fill"></div></div><div id="count"></div></div></header>
+<main class="w">
+<details><summary>Salva i progressi su tutti i dispositivi</summary><div class="body"><p>Crea su GitHub un token (Settings, Developer settings, Personal access tokens) con il solo permesso <b>Gists: read and write</b>. Incollalo qui su ogni dispositivo. Resta salvato nel browser: non scriverlo mai nel codice e non usare computer condivisi.</p><input type="password" id="tok" aria-label="Token GitHub" autocomplete="off"> <button id="link">Collega</button><button class="alt" id="unlink">Scollega</button><p id="sync" role="status"></p></div></details>
+<p>Ogni tag ha lo stesso peso. Apri una lezione, guarda l’esempio, poi scrivi il tuo codice nel riquadro e premi “Controlla”.</p>
+<div id="course"></div>
+<button class="alt" id="reset">Ricomincia da zero</button>
+</main>
+<script>
+const L=[
+['Le basi','html','È la radice: contiene tutta la pagina.','<!DOCTYPE html>\n<html lang="it">\n  ...\n</html>'],
+['','head','Contiene le informazioni sulla pagina, che non si vedono nel contenuto.','<head>\n  <meta charset="utf-8">\n</head>'],
+['','title','Il titolo mostrato nella scheda del browser. Va dentro head.','<title>Il mio sito</title>'],
+['','body','Contiene tutto ciò che il visitatore vede.','<body>\n  Ciao!\n</body>'],
+['Testo','h1','Il titolo principale. Esistono anche h2, h3, fino a h6, sempre meno importanti.','<h1>Benvenuto</h1>'],
+['','p','Un paragrafo di testo.','<p>Mi piace imparare.</p>'],
+['','strong','Testo importante, di solito in grassetto.','<p><strong>Attenzione</strong> al gradino.</p>'],
+['','em','Testo con enfasi, di solito in corsivo.','<p>Lo voglio <em>adesso</em>.</p>'],
+['','br','Va a capo. Non ha il tag di chiusura.','Prima riga<br>Seconda riga'],
+['Link, immagini e liste','a','Un collegamento. L’attributo href indica la destinazione.','<a href="https://wikipedia.org">Wikipedia</a>'],
+['','img','Un’immagine. src è il file, alt la descrizione. Non si chiude.','<img src="gatto.jpg" alt="Un gatto che dorme">'],
+['','ul','Una lista puntata.','<ul>\n  <li>Pane</li>\n</ul>'],
+['','ol','Una lista numerata.','<ol>\n  <li>Accendi</li>\n  <li>Entra</li>\n</ol>'],
+['','li','Ogni singola voce di una lista.','<ul>\n  <li>Latte</li>\n  <li>Uova</li>\n</ul>'],
+['Struttura e tabelle','div','Un contenitore generico per raggruppare elementi.','<div>\n  <h2>Scheda</h2>\n  <p>Testo</p>\n</div>'],
+['','table','Una tabella: tr è una riga, th un’intestazione, td una cella.','<table border="1">\n  <tr><th>Nome</th></tr>\n  <tr><td>Anna</td></tr>\n</table>'],
+['Moduli','form','Un modulo che raccoglie dati dall’utente.','<form>\n  Nome: <input type="text">\n</form>'],
+['','label','L’etichetta di un campo. for deve essere uguale all’id del campo.','<label for="n">Nome</label>\n<input id="n">'],
+['','input','Un campo da compilare. type cambia il tipo: text, email, checkbox. Non si chiude.','<input type="email" placeholder="La tua email">'],
+['','button','Un pulsante cliccabile.','<button type="button">Invia</button>']];
+L.push(...[["Informazioni nella pagina", "meta", "Dati sulla pagina: codifica, descrizione, schermo.", "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"], ["", "link", "Collega risorse esterne, come un foglio di stile.", "<link rel=\"stylesheet\" href=\"stile.css\">"], ["", "style", "CSS scritto dentro la pagina.", "<style>\n  p { color: blue; }\n<\/style>\n<p>Blu<\/p>"], ["", "base", "Indirizzo di partenza per i link relativi.", "<base href=\"https://example.com/\">"], ["Sezioni della pagina", "header", "Intestazione di pagina o sezione.", "<header>Testo<\/header>"], ["", "nav", "I link di navigazione.", "<nav><a href=\"#\">Home<\/a><\/nav>"], ["", "main", "Il contenuto principale, uno per pagina.", "<main>Testo<\/main>"], ["", "section", "Una sezione tematica.", "<section>Testo<\/section>"], ["", "article", "Un contenuto autonomo, come un post.", "<article>Testo<\/article>"], ["", "aside", "Contenuto secondario, a lato.", "<aside>Testo<\/aside>"], ["", "footer", "Il piè di pagina.", "<footer>Testo<\/footer>"], ["", "address", "Contatti dell’autore.", "<address>Testo<\/address>"], ["", "search", "La zona di ricerca.", "<search><input type=\"search\"><\/search>"], ["", "hgroup", "Un titolo con il suo sottotitolo.", "<hgroup><h1>Titolo<\/h1><p>Sottotitolo<\/p><\/hgroup>"], ["", "h2", "Titolo di secondo livello.", "<h2>Testo<\/h2>"], ["", "h3", "Titolo di terzo livello.", "<h3>Testo<\/h3>"], ["", "h4", "Titolo di quarto livello.", "<h4>Testo<\/h4>"], ["", "h5", "Titolo di quinto livello.", "<h5>Testo<\/h5>"], ["", "h6", "Titolo di sesto livello.", "<h6>Testo<\/h6>"], ["Altri blocchi di testo", "hr", "Una linea che separa gli argomenti. Non si chiude.", "Prima<hr>Dopo"], ["", "pre", "Testo che mantiene spazi e a capo.", "<pre>uno\n   due<\/pre>"], ["", "blockquote", "Una citazione lunga.", "<blockquote>Testo<\/blockquote>"], ["", "menu", "Una lista di comandi.", "<menu><li><button>Copia<\/button><\/li><\/menu>"], ["", "dl", "Lista di termini e definizioni.", "<dl><dt>Web<\/dt><dd>La rete<\/dd><\/dl>"], ["", "dt", "Il termine in una dl.", "<dl><dt>CSS<\/dt><dd>Stili<\/dd><\/dl>"], ["", "dd", "La definizione in una dl.", "<dl><dt>JS<\/dt><dd>Linguaggio<\/dd><\/dl>"], ["", "figure", "Immagine o schema con didascalia.", "<figure><img src=\"a.jpg\" alt=\"Mare\"><figcaption>Il mare<\/figcaption><\/figure>"], ["", "figcaption", "La didascalia di una figure.", "<figure><figcaption>Grafico 1<\/figcaption><\/figure>"], ["Dentro il testo", "span", "Contenitore generico in riga.", "<span>Testo<\/span>"], ["", "b", "Grassetto senza importanza speciale.", "<b>Testo<\/b>"], ["", "i", "Corsivo per termini o parole straniere.", "<i>Testo<\/i>"], ["", "u", "Sottolineatura di annotazione.", "<u>Testo<\/u>"], ["", "s", "Testo non più valido.", "<s>Testo<\/s>"], ["", "mark", "Testo evidenziato.", "<mark>Testo<\/mark>"], ["", "small", "Note in piccolo.", "<small>Testo<\/small>"], ["", "sub", "Pedice.", "H<sub>2<\/sub>O"], ["", "sup", "Apice.", "m<sup>2<\/sup>"], ["", "q", "Citazione breve.", "<q>Testo<\/q>"], ["", "cite", "Titolo di un’opera citata.", "<cite>Testo<\/cite>"], ["", "dfn", "Il termine che stai definendo.", "<dfn>Testo<\/dfn>"], ["", "abbr", "Abbreviazione; title la spiega.", "<abbr title=\"Organizzazione delle Nazioni Unite\">ONU<\/abbr>"], ["", "code", "Codice informatico.", "<code>Testo<\/code>"], ["", "var", "Una variabile.", "<var>Testo<\/var>"], ["", "samp", "Output di un programma.", "<samp>Testo<\/samp>"], ["", "kbd", "Tasti da premere.", "<kbd>Testo<\/kbd>"], ["", "time", "Data o ora.", "<time datetime=\"2027-01-01\">Capodanno<\/time>"], ["", "data", "Testo con un valore leggibile dai programmi.", "<data value=\"42\">Quarantadue<\/data>"], ["", "ins", "Testo aggiunto.", "<ins>Testo<\/ins>"], ["", "del", "Testo cancellato.", "<del>Testo<\/del>"], ["", "wbr", "Punto in cui si può andare a capo. Non si chiude.", "supercali<wbr>fragili"], ["", "bdi", "Isola testo che può avere un’altra direzione.", "<bdi>Testo<\/bdi>"], ["", "bdo", "Forza la direzione del testo.", "<bdo dir=\"rtl\">ciao<\/bdo>"], ["", "ruby", "Annotazioni di pronuncia.", "<ruby>漢<rp>(<\/rp><rt>kan<\/rt><rp>)<\/rp><\/ruby>"], ["", "rt", "Il testo della pronuncia in ruby.", "<ruby>字<rt>ji<\/rt><\/ruby>"], ["", "rp", "Parentesi per browser senza ruby.", "<ruby>字<rp>(<\/rp><rt>ji<\/rt><rp>)<\/rp><\/ruby>"], ["Multimedia e contenuti esterni", "picture", "Sceglie l’immagine adatta allo schermo.", "<picture><source srcset=\"grande.jpg\" media=\"(min-width:600px)\"><img src=\"piccola.jpg\" alt=\"Foto\"><\/picture>"], ["", "source", "Una sorgente alternativa. Non si chiude.", "<video controls><source src=\"v.mp4\" type=\"video/mp4\"><\/video>"], ["", "video", "Un video.", "<video src=\"v.mp4\" controls><\/video>"], ["", "audio", "Un audio.", "<audio src=\"a.mp3\" controls><\/audio>"], ["", "track", "Sottotitoli. Non si chiude.", "<video controls><track src=\"it.vtt\" kind=\"subtitles\" srclang=\"it\"><\/video>"], ["", "iframe", "Un’altra pagina dentro la tua.", "<iframe src=\"https://example.com\" title=\"Esempio\"><\/iframe>"], ["", "embed", "Contenuto esterno. Non si chiude.", "<embed src=\"doc.pdf\" type=\"application/pdf\">"], ["", "object", "Risorsa esterna con testo di riserva.", "<object data=\"doc.pdf\" type=\"application/pdf\">PDF<\/object>"], ["", "map", "Zone cliccabili su un’immagine.", "<img src=\"m.png\" alt=\"Mappa\" usemap=\"#m\"><map name=\"m\"><area shape=\"rect\" coords=\"0,0,50,50\" href=\"#\" alt=\"Nord\"><\/map>"], ["", "area", "Una zona di map. Non si chiude.", "<map name=\"z\"><area shape=\"circle\" coords=\"20,20,10\" href=\"#\" alt=\"Punto\"><\/map>"], ["", "svg", "Disegni vettoriali.", "<svg width=\"60\" height=\"60\"><circle cx=\"30\" cy=\"30\" r=\"25\" fill=\"teal\"/><\/svg>"], ["", "math", "Formule matematiche.", "<math><msup><mi>x<\/mi><mn>2<\/mn><\/msup><\/math>"], ["", "canvas", "Area da disegnare con JavaScript.", "<canvas width=\"100\" height=\"50\"><\/canvas>"], ["", "script", "Codice JavaScript (nell’anteprima è disattivato).", "<script>\n  alert(\"ciao\");\n<\/script>"], ["", "noscript", "Mostrato se JavaScript è disattivato.", "<noscript>Testo<\/noscript>"], ["", "template", "HTML da riusare con JavaScript.", "<template><p>Modello<\/p><\/template>"], ["", "slot", "Spazio da riempire nei componenti web.", "<template><slot name=\"titolo\">Titolo<\/slot><\/template>"], ["Tabelle complete", "tr", "Una riga di tabella.", "<table><tr><td>A<\/td><\/tr><\/table>"], ["", "th", "Cella di intestazione.", "<table><tr><th>Età<\/th><\/tr><\/table>"], ["", "td", "Cella di dati.", "<table><tr><td>30<\/td><\/tr><\/table>"], ["", "caption", "Il titolo della tabella.", "<table><caption>Voti<\/caption><tr><td>8<\/td><\/tr><\/table>"], ["", "thead", "Le righe di intestazione.", "<table><thead><tr><th>Nome<\/th><\/tr><\/thead><\/table>"], ["", "tbody", "Le righe principali.", "<table><tbody><tr><td>Anna<\/td><\/tr><\/tbody><\/table>"], ["", "tfoot", "Le righe di riepilogo.", "<table><tfoot><tr><td>Totale<\/td><\/tr><\/tfoot><\/table>"], ["", "colgroup", "Un gruppo di colonne.", "<table><colgroup><col span=\"2\"><\/colgroup><\/table>"], ["", "col", "Una colonna. Non si chiude.", "<table><colgroup><col style=\"background:yellow\"><\/colgroup><tr><td>A<\/td><\/tr><\/table>"], ["Moduli completi ed elementi interattivi", "textarea", "Campo di testo su più righe.", "<textarea rows=\"3\"><\/textarea>"], ["", "select", "Un menu a tendina.", "<select><option>Rosso<\/option><\/select>"], ["", "option", "Una scelta del menu.", "<select><option value=\"it\">Italia<\/option><\/select>"], ["", "optgroup", "Scelte raggruppate.", "<select><optgroup label=\"Frutta\"><option>Mela<\/option><\/optgroup><\/select>"], ["", "datalist", "Suggerimenti per un campo.", "<input list=\"c\"><datalist id=\"c\"><option value=\"Como\"><\/datalist>"], ["", "fieldset", "Raggruppa campi.", "<fieldset><legend>Dati<\/legend><input><\/fieldset>"], ["", "legend", "Il titolo di un fieldset.", "<fieldset><legend>Indirizzo<\/legend><\/fieldset>"], ["", "output", "Il risultato di un calcolo.", "<output>12<\/output>"], ["", "progress", "Avanzamento di un’attività.", "<progress value=\"40\" max=\"100\"><\/progress>"], ["", "meter", "Una misura in una scala.", "<meter value=\"0.7\">70%<\/meter>"], ["", "details", "Contenuto apribile.", "<details><summary>Apri<\/summary>Segreto<\/details>"], ["", "summary", "Il titolo cliccabile di details.", "<details><summary>Info<\/summary>Testo<\/details>"], ["", "dialog", "Una finestra di dialogo.", "<dialog open>Ciao!<\/dialog>"]]);
+const N=L.length,val=(100/N).toFixed(1).replace('.',',');
+let done=[],resetAt=0,token='',gist='';
+try{done=JSON.parse(localStorage.getItem('html-done'))||[];resetAt=+localStorage.getItem('html-reset')||0;token=localStorage.getItem('html-token')||''}catch(e){}
+const $=id=>document.getElementById(id),esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function local(){try{localStorage.setItem('html-done',JSON.stringify(done));localStorage.setItem('html-reset',resetAt);localStorage.setItem('html-token',token)}catch(e){}}
+const FILE='corso-html-progressi.json';
+async function api(path,method,body){const r=await fetch('https://api.github.com'+path,{method:method||'GET',cache:'no-store',headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json'},body:body&&JSON.stringify(body)});if(!r.ok)throw Error(r.status);return r.json()}
+async function doSync(){if(!token)return;$('sync').textContent='Sincronizzo…';try{
+if(!gist){for(let p=1;!gist;p++){const list=await api('/gists?per_page=100&page='+p),g=list.find(g=>g.files[FILE]);if(g)gist=g.id;if(list.length<100)break}}
+if(gist){const g=await api('/gists/'+gist),r=JSON.parse(g.files[FILE].content);
+if(r.resetAt>resetAt){done=r.done;resetAt=r.resetAt}else if(r.resetAt===resetAt)done=[...new Set([...done,...r.done])]}
+const body={files:{[FILE]:{content:JSON.stringify({done,resetAt})}}};
+if(gist)await api('/gists/'+gist,'PATCH',body);else gist=(await api('/gists','POST',{...body,public:false,description:'Progressi corso HTML'})).id;
+local();paint();$('sync').textContent='Progressi sincronizzati.'}catch(e){$('sync').textContent='Sincronizzazione non riuscita ('+e.message+'). Controlla token e connessione; i progressi restano su questo dispositivo.'}}
+let queue=Promise.resolve();const sync=()=>queue=queue.then(doSync);
+function save(){local();sync()}
+function paint(){const p=done.length>=N?100:Math.floor(done.length*1000/N)/10;$('pct').textContent=p+'%';$('fill').style.width=p+'%';
+$('count').textContent=p==100?'Corso completato: hai imparato tutti i '+N+' tag.':done.length+' tag imparati su '+N;
+document.querySelectorAll('#course>details').forEach(d=>{const t=d.dataset.t,ok=done.includes(t);d.classList.toggle('done',ok);d.querySelector('.st').textContent=ok?'✓ '+val+'% ottenuto':'vale '+val+'%'})}
+L.forEach(([sec,t,txt,ex],i)=>{
+if(sec)$('course').insertAdjacentHTML('beforeend','<h2>'+sec+'</h2>');
+const d=document.createElement('details');d.dataset.t=t;
+d.innerHTML=`<summary><span>${i+1}. &lt;${t}&gt;</span><span class="st"></span></summary><div class="body"><p>${txt}</p><pre>${esc(ex)}</pre><p>Ora scrivi tu un esempio con <code>&lt;${t}&gt;</code>:</p><textarea spellcheck="false" autocapitalize="off" aria-label="Il tuo codice per ${t}"></textarea><iframe sandbox title="Anteprima"></iframe><button>Controlla</button><button class="alt">Copia l’esempio nel riquadro</button><p role="status"></p></div>`;
+const a=d.querySelector('textarea'),f=d.querySelector('iframe'),[c,cp]=d.querySelectorAll('button'),m=d.querySelector('[role=status]');
+a.oninput=()=>f.srcdoc=a.value;
+cp.onclick=()=>{a.value=ex;a.oninput()};
+c.onclick=()=>{const v=a.value,open=new RegExp('<'+t+'(\\s|/|>)','i').test(v),close=['br','img','input'].includes(t)||new RegExp('</'+t+'\\s*>','i').test(v);
+if(!open)m.textContent='Manca il tag <'+t+'>. Scrivilo nel riquadro.';
+else if(!close)m.textContent='Quasi: manca la chiusura </'+t+'>.';
+else{if(!done.includes(t))done.push(t);save();paint();m.textContent='Corretto! Hai imparato <'+t+'>.'}};
+$('course').appendChild(d)});
+let armed=false;$('reset').onclick=e=>{if(!armed){armed=true;e.target.textContent='Premi ancora per cancellare i progressi';return}done=[];resetAt=Date.now();save();paint();armed=false;e.target.textContent='Ricomincia da zero'};
+paint();
+$('link').onclick=()=>{token=$('tok').value.trim();$('tok').value='';gist='';local();sync()};
+$('unlink').onclick=()=>{token='';gist='';local();$('sync').textContent='Scollegato da questo dispositivo.'};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+sync();
+</script>
+</body>
+</html>
